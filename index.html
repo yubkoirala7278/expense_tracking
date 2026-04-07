@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>खर्च ट्र्याकर | Expense Tracker</title>
+
+    <!-- Nepali Datepicker v5 -->
+    <link href="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/css/nepali.datepicker.v5.0.6.min.css"
+        rel="stylesheet" type="text/css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Nepali&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f0e11;
+            --surface: #1a1820;
+            --surface2: #231f2e;
+            --border: #2e2a3a;
+            --accent: #c084fc;
+            --accent2: #f472b6;
+            --accent3: #fb923c;
+            --text: #f1eeff;
+            --text2: #a09ab8;
+            --text3: #6b6480;
+            --green: #34d399;
+            --red: #f87171;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px;
+            left: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(192, 132, 252, .08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -200px;
+            right: -200px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(244, 114, 182, .06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: 110px;
+        }
+
+        /* Header */
+        .header {
+            padding: 24px 20px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .header-title span {
+            color: var(--accent);
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: var(--text3);
+            margin-top: 2px;
+            font-family: 'Tiro Devanagari Nepali', serif;
+        }
+
+        .np-badge {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 14px;
+            text-align: right;
+        }
+
+        .np-badge .lbl {
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        .np-badge .val {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            font-family: 'Tiro Devanagari Nepali', serif;
+        }
+
+        /* Summary */
+        .summary {
+            padding: 0 16px 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .sum-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sum-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .sum-card.today::before {
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+        }
+
+        .sum-card.month::before {
+            background: linear-gradient(90deg, var(--accent3), var(--accent2));
+        }
+
+        .sum-lbl {
+            font-size: 11px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px;
+        }
+
+        .sum-val {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .sum-val .rs {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text2);
+        }
+
+        .sum-card.today .sum-val {
+            color: var(--accent);
+        }
+
+        .sum-card.month .sum-val {
+            color: var(--accent3);
+        }
+
+        .sum-sub {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 4px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin: 16px 16px 0;
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 6px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--text3);
+        }
+
+        .tab.active {
+            background: var(--surface2);
+            color: var(--text);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+        }
+
+        /* Panels */
+        .panel {
+            display: none;
+            padding: 16px;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Form */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .form-hd {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-hd::before {
+            content: '';
+            display: block;
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(var(--accent), var(--accent2));
+            border-radius: 2px;
+        }
+
+        .form-grp {
+            margin-bottom: 14px;
+        }
+
+        .form-lbl {
+            font-size: 11px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: border-color .2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input::placeholder {
+            color: var(--text3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-row .form-grp {
+            margin-bottom: 0;
+        }
+
+        /* Nepali Datepicker input */
+        #np-date-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+            color: var(--accent);
+            font-family: 'Tiro Devanagari Nepali', serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+
+        #np-date-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Override datepicker popup for dark theme */
+        .nepali-datepicker {
+            z-index: 9999 !important;
+            font-family: 'DM Sans', sans-serif !important;
+        }
+
+        .nepali-datepicker .ndp-calendar {
+            background: #1a1820 !important;
+            border: 1px solid #2e2a3a !important;
+            border-radius: 16px !important;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .6) !important;
+            overflow: hidden;
+        }
+
+        .nepali-datepicker .ndp-header {
+            background: #231f2e !important;
+            padding: 10px 12px !important;
+        }
+
+        .nepali-datepicker .ndp-header button {
+            color: #c084fc !important;
+            background: none !important;
+            border: none !important;
+            font-size: 18px !important;
+            cursor: pointer;
+        }
+
+        .nepali-datepicker .ndp-header .ndp-month-title,
+        .nepali-datepicker .ndp-header .ndp-year-title {
+            color: #f1eeff !important;
+            font-weight: 600 !important;
+        }
+
+        .nepali-datepicker .ndp-days-name span {
+            color: #6b6480 !important;
+            font-weight: 600 !important;
+            font-size: 11px !important;
+        }
+
+        .nepali-datepicker .ndp-day {
+            color: #a09ab8 !important;
+            border-radius: 8px !important;
+            transition: background .15s !important;
+        }
+
+        .nepali-datepicker .ndp-day:hover:not(.ndp-empty) {
+            background: #2e2a3a !important;
+            color: #f1eeff !important;
+        }
+
+        .nepali-datepicker .ndp-day.ndp-current-day {
+            background: rgba(192, 132, 252, .2) !important;
+            color: #c084fc !important;
+            font-weight: 700 !important;
+        }
+
+        .nepali-datepicker .ndp-day.ndp-selected-day {
+            background: #c084fc !important;
+            color: #fff !important;
+            font-weight: 700 !important;
+        }
+
+        .nepali-datepicker .ndp-footer {
+            background: #231f2e !important;
+            border-top: 1px solid #2e2a3a !important;
+        }
+
+        .nepali-datepicker .ndp-footer button {
+            color: #c084fc !important;
+        }
+
+        .nepali-datepicker select {
+            background: #0f0e11 !important;
+            color: #f1eeff !important;
+            border: 1px solid #2e2a3a !important;
+            border-radius: 6px !important;
+            padding: 4px 8px !important;
+        }
+
+        /* Category pills */
+        .cat-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cat-pill {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .15s;
+            border: 1px solid var(--border);
+            color: var(--text3);
+            background: var(--bg);
+        }
+
+        .cat-pill.sel {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(192, 132, 252, .12);
+        }
+
+        /* Add button */
+        .btn-add {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s;
+            font-family: 'DM Sans', sans-serif;
+            margin-top: 4px;
+        }
+
+        .btn-add:hover {
+            opacity: .9;
+        }
+
+        .btn-add:active {
+            transform: scale(.98);
+        }
+
+        /* List header */
+        .list-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .list-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .list-title::before {
+            content: '';
+            display: block;
+            width: 3px;
+            height: 14px;
+            background: linear-gradient(var(--green), var(--accent3));
+            border-radius: 2px;
+        }
+
+        .ghost-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text3);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all .2s;
+        }
+
+        .ghost-btn:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* Expense item */
+        .exp-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn .25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exp-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--item-color, var(--border));
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .cat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            background: color-mix(in srgb, var(--item-color) 15%, transparent);
+        }
+
+        .exp-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .exp-desc {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .exp-meta {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 3px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .exp-meta .dot {
+            color: var(--border);
+        }
+
+        .exp-npdate {
+            font-family: 'Tiro Devanagari Nepali', serif;
+        }
+
+        .exp-amt {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--item-color, var(--accent));
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .exp-amt .rs {
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text3);
+        }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: var(--text3);
+            cursor: pointer;
+            padding: 5px;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: all .15s;
+            flex-shrink: 0;
+        }
+
+        .del-btn:hover {
+            background: rgba(248, 113, 113, .15);
+            color: var(--red);
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text3);
+        }
+
+        .empty .ei {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty p {
+            font-size: 14px;
+        }
+
+        /* Monthly */
+        .month-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .mnav-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .15s;
+        }
+
+        .mnav-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .month-lbl {
+            font-size: 17px;
+            font-weight: 700;
+            font-family: 'Tiro Devanagari Nepali', serif;
+            color: var(--accent);
+        }
+
+        .msm-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .msm-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .msm-val {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .msm-lbl {
+            font-size: 10px;
+            color: var(--text3);
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        /* Category breakdown */
+        .cat-bd {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .cat-bd-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text2);
+            margin-bottom: 12px;
+        }
+
+        .cb-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cb-icon {
+            font-size: 16px;
+            width: 26px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .cb-body {
+            flex: 1;
+        }
+
+        .cb-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .cb-name {
+            color: var(--text2);
+            font-weight: 500;
+        }
+
+        .cb-amt {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .cb-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .cb-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .5s;
+        }
+
+        /* Day groups */
+        .day-grp {
+            margin-bottom: 14px;
+        }
+
+        .day-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .day-date {
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Tiro Devanagari Nepali', serif;
+            color: var(--text2);
+        }
+
+        .day-total {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent3);
+        }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(26, 24, 32, .96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            padding: 10px 0 env(safe-area-inset-bottom, 16px);
+            z-index: 500;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            padding: 8px 0;
+            transition: color .2s;
+            color: var(--text3);
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .nav-lbl {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: .3px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all .3s;
+            z-index: 600;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media(max-width:360px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <div class="header-title">खर्च <span>ट्र्याकर</span></div>
+                <div class="header-sub">दैनिक खर्च व्यवस्थापन</div>
+            </div>
+            <div class="np-badge">
+                <div class="lbl">आज</div>
+                <div class="val" id="headerDate">—</div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary">
+            <div class="sum-card today">
+                <div class="sum-lbl">आजको खर्च</div>
+                <div class="sum-val"><span class="rs">रू </span><span id="todayTotal">0</span></div>
+                <div class="sum-sub" id="todayCount">0 प्रविष्टि</div>
+            </div>
+            <div class="sum-card month">
+                <div class="sum-lbl">यो महिना</div>
+                <div class="sum-val"><span class="rs">रू </span><span id="monthTotal">0</span></div>
+                <div class="sum-sub" id="monthLabel">—</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('add')">➕ थप्नुहोस्</div>
+            <div class="tab" onclick="switchTab('today')">📋 आज</div>
+            <div class="tab" onclick="switchTab('monthly')">📅 महिना</div>
+        </div>
+
+        <!-- ADD PANEL -->
+        <div class="panel active" id="panel-add">
+            <div class="form-card">
+                <div class="form-hd">नयाँ खर्च थप्नुहोस्</div>
+
+                <div class="form-grp">
+                    <label class="form-lbl">📅 मिति (नेपाली मिति)</label>
+                    <input type="text" id="np-date-input" placeholder="नेपाली मिति छान्नुहोस्" readonly />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-grp">
+                        <label class="form-lbl">💰 रकम (रू)</label>
+                        <input type="number" class="form-input" id="expAmount" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    <div class="form-grp">
+                        <label class="form-lbl">📝 विवरण</label>
+                        <input type="text" class="form-input" id="expDesc" placeholder="के मा खर्च?">
+                    </div>
+                </div>
+
+                <div class="form-grp">
+                    <label class="form-lbl">🏷 श्रेणी</label>
+                    <div class="cat-pills" id="catPills"></div>
+                </div>
+
+                <button class="btn-add" onclick="addExpense()">＋ खर्च थप्नुहोस्</button>
+            </div>
+        </div>
+
+        <!-- TODAY PANEL -->
+        <div class="panel" id="panel-today">
+            <div class="list-hdr">
+                <div class="list-title">आजका खर्चहरू</div>
+                <button class="ghost-btn" onclick="clearToday()">🗑 सफा गर्नुहोस्</button>
+            </div>
+            <div id="todayList"></div>
+        </div>
+
+        <!-- MONTHLY PANEL -->
+        <div class="panel" id="panel-monthly">
+            <div class="month-nav">
+                <button class="mnav-btn" onclick="navMonth(-1)">‹</button>
+                <div class="month-lbl" id="currentMonthLbl"></div>
+                <button class="mnav-btn" onclick="navMonth(1)">›</button>
+            </div>
+            <div class="msm-grid">
+                <div class="msm-card">
+                    <div class="msm-val" id="mTotal" style="color:var(--accent)">0</div>
+                    <div class="msm-lbl">कुल रू</div>
+                </div>
+                <div class="msm-card">
+                    <div class="msm-val" id="mDays" style="color:var(--accent2)">0</div>
+                    <div class="msm-lbl">दिन</div>
+                </div>
+                <div class="msm-card">
+                    <div class="msm-val" id="mEntries" style="color:var(--accent3)">0</div>
+                    <div class="msm-lbl">प्रविष्टि</div>
+                </div>
+            </div>
+            <div class="cat-bd" id="catBreakdown"></div>
+            <div id="monthlyList"></div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-add" onclick="switchTab('add')">
+            <span class="nav-icon">➕</span>
+            <div class="nav-lbl">थप्नुहोस्</div>
+        </div>
+        <div class="nav-item" id="nav-today" onclick="switchTab('today')">
+            <span class="nav-icon">📋</span>
+            <div class="nav-lbl">आज</div>
+        </div>
+        <div class="nav-item" id="nav-monthly" onclick="switchTab('monthly')">
+            <span class="nav-icon">📅</span>
+            <div class="nav-lbl">महिना</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Nepali Datepicker v5 -->
+    <script src="https://nepalidatepicker.sajanmaharjan.com.np/v5/nepali.datepicker/js/nepali.datepicker.v5.0.6.min.js"
+        type="text/javascript"></script>
+
+    <script>
+        // ── CATEGORIES ──────────────────────────────────────────────
+        const CATS = [
+            { id: 'food', icon: '🍜', name: 'खाना', color: '#fb923c' },
+            { id: 'transport', icon: '🚌', name: 'यातायात', color: '#60a5fa' },
+            { id: 'health', icon: '💊', name: 'स्वास्थ्य', color: '#34d399' },
+            { id: 'shopping', icon: '🛍', name: 'किनमेल', color: '#f472b6' },
+            { id: 'education', icon: '📚', name: 'शिक्षा', color: '#a78bfa' },
+            { id: 'bills', icon: '🧾', name: 'बिल', color: '#fbbf24' },
+            { id: 'entertainment', icon: '🎬', name: 'मनोरञ्जन', color: '#f87171' },
+            { id: 'other', icon: '💼', name: 'अन्य', color: '#94a3b8' },
+        ];
+
+        const NP_MONTHS = ['बैशाख', 'जेठ', 'असार', 'श्रावण', 'भाद्र', 'आश्विन', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फाल्गुन', 'चैत्र'];
+        const D = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        const toNp = n => String(n).split('').map(c => D[+c] || c).join('');
+        const fmtNp = (y, m, d) => `${toNp(y)} ${NP_MONTHS[m - 1]} ${toNp(d)}`;
+        const makeKey = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+        // ── STATE ────────────────────────────────────────────────────
+        let selectedCat = 'food';
+        let selNp = null;   // {year, month, day}
+        let viewY, viewM;
+
+        // ── STORAGE ──────────────────────────────────────────────────
+        const load = () => { try { return JSON.parse(localStorage.getItem('np_exp_v3') || '[]'); } catch { return []; } };
+        const save = arr => localStorage.setItem('np_exp_v3', JSON.stringify(arr));
+
+        // ── INIT ─────────────────────────────────────────────────────
+        window.onload = function () {
+            // Init datepicker
+            var el = document.getElementById('np-date-input');
+            el.NepaliDatePicker({
+                ndpYear: true,
+                ndpMonth: true,
+                onChange: function (val) {
+                    if (!val) return;
+                    // val is "YYYY/MM/DD"
+                    const p = val.split('/');
+                    selNp = { year: +p[0], month: +p[1], day: +p[2] };
+                }
+            });
+
+            // Set today as default using NepaliFunctions
+            try {
+                const t = NepaliFunctions.BS.GetCurrentDate();
+                selNp = t;
+                const pad = n => String(n).padStart(2, '0');
+                el.value = `${t.year}/${pad(t.month)}/${pad(t.day)}`;
+                viewY = t.year; viewM = t.month;
+
+                document.getElementById('headerDate').textContent = fmtNp(t.year, t.month, t.day);
+                document.getElementById('monthLabel').textContent = `${NP_MONTHS[t.month - 1]} ${toNp(t.year)}`;
+            } catch (e) {
+                console.warn('NepaliFunctions not ready:', e);
+            }
+
+            renderCatPills();
+            updateSummary();
+            renderTodayList();
+            renderMonthly();
+        };
+
+        // ── CATEGORY PILLS ───────────────────────────────────────────
+        function renderCatPills() {
+            document.getElementById('catPills').innerHTML = CATS.map(c =>
+                `<div class="cat-pill ${c.id === selectedCat ? 'sel' : ''}" onclick="pickCat('${c.id}')">${c.icon} ${c.name}</div>`
+            ).join('');
+        }
+        function pickCat(id) { selectedCat = id; renderCatPills(); }
+
+        // ── ADD EXPENSE ──────────────────────────────────────────────
+        function addExpense() {
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            const desc = document.getElementById('expDesc').value.trim();
+            if (!amount || amount <= 0) { toast('❌ रकम हाल्नुहोस्!', '#f87171', '#fff'); return; }
+            if (!desc) { toast('❌ विवरण हाल्नुहोस्!', '#f87171', '#fff'); return; }
+            if (!selNp) { toast('❌ मिति छान्नुहोस्!', '#f87171', '#fff'); return; }
+
+            const entry = {
+                id: Date.now(),
+                amount, desc, cat: selectedCat,
+                npYear: selNp.year, npMonth: selNp.month, npDay: selNp.day,
+                key: makeKey(selNp.year, selNp.month, selNp.day),
+                createdAt: new Date().toISOString()
+            };
+
+            const arr = load(); arr.unshift(entry); save(arr);
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expDesc').value = '';
+
+            updateSummary(); renderTodayList(); renderMonthly();
+            toast('✅ खर्च थपियो!', '#34d399', '#0f0e11');
+        }
+
+        // ── SUMMARY ──────────────────────────────────────────────────
+        function updateSummary() {
+            try {
+                const t = NepaliFunctions.BS.GetCurrentDate();
+                const tKey = makeKey(t.year, t.month, t.day);
+                const mPfx = `${t.year}-${String(t.month).padStart(2, '0')}`;
+                const all = load();
+
+                const todExp = all.filter(e => e.key === tKey);
+                document.getElementById('todayTotal').textContent = todExp.reduce((s, e) => s + e.amount, 0).toLocaleString();
+                document.getElementById('todayCount').textContent = `${todExp.length} प्रविष्टि`;
+
+                const mExp = all.filter(e => e.key.startsWith(mPfx));
+                document.getElementById('monthTotal').textContent = mExp.reduce((s, e) => s + e.amount, 0).toLocaleString();
+            } catch (e) { }
+        }
+
+        // ── TODAY LIST ───────────────────────────────────────────────
+        function renderTodayList() {
+            try {
+                const t = NepaliFunctions.BS.GetCurrentDate();
+                const tKey = makeKey(t.year, t.month, t.day);
+                const items = load().filter(e => e.key === tKey);
+                const el = document.getElementById('todayList');
+                el.innerHTML = items.length
+                    ? items.map(expHtml).join('')
+                    : `<div class="empty"><div class="ei">🪙</div><p>आज कुनै खर्च छैन</p></div>`;
+            } catch (e) { }
+        }
+
+        function expHtml(e) {
+            const cat = CATS.find(c => c.id === e.cat) || CATS[7];
+            return `<div class="exp-item" style="--item-color:${cat.color}">
+    <div class="cat-icon">${cat.icon}</div>
+    <div class="exp-info">
+      <div class="exp-desc">${e.desc}</div>
+      <div class="exp-meta">
+        <span>${cat.name}</span><span class="dot">•</span>
+        <span class="exp-npdate">${fmtNp(e.npYear, e.npMonth, e.npDay)}</span>
+      </div>
+    </div>
+    <div class="exp-amt"><span class="rs">रू </span>${e.amount.toLocaleString()}</div>
+    <button class="del-btn" onclick="delExp(${e.id})">✕</button>
+  </div>`;
+        }
+
+        function delExp(id) {
+            save(load().filter(e => e.id !== id));
+            updateSummary(); renderTodayList(); renderMonthly();
+            toast('🗑 हटाइयो', '#6b6480', '#fff');
+        }
+
+        function clearToday() {
+            if (!confirm('आजका सबै खर्च हटाउने?')) return;
+            try {
+                const t = NepaliFunctions.BS.GetCurrentDate();
+                const k = makeKey(t.year, t.month, t.day);
+                save(load().filter(e => e.key !== k));
+                updateSummary(); renderTodayList(); renderMonthly();
+                toast('🗑 सफा गरियो', '#6b6480', '#fff');
+            } catch (e) { }
+        }
+
+        // ── MONTHLY ──────────────────────────────────────────────────
+        function navMonth(dir) {
+            viewM += dir;
+            if (viewM > 12) { viewM = 1; viewY++; } if (viewM < 1) { viewM = 12; viewY--; }
+            renderMonthly();
+        }
+
+        function renderMonthly() {
+            const pfx = `${viewY}-${String(viewM).padStart(2, '0')}`;
+            document.getElementById('currentMonthLbl').textContent = `${NP_MONTHS[viewM - 1]} ${toNp(viewY)}`;
+
+            const items = load().filter(e => e.key.startsWith(pfx));
+            const total = items.reduce((s, e) => s + e.amount, 0);
+            const days = new Set(items.map(e => e.key)).size;
+            document.getElementById('mTotal').textContent = total.toLocaleString();
+            document.getElementById('mDays').textContent = days;
+            document.getElementById('mEntries').textContent = items.length;
+
+            // Cat breakdown
+            const catTot = {}; CATS.forEach(c => catTot[c.id] = 0);
+            items.forEach(e => { catTot[e.cat] = (catTot[e.cat] || 0) + e.amount; });
+            const maxV = Math.max(...Object.values(catTot), 1);
+            const active = CATS.filter(c => catTot[c.id] > 0).sort((a, b) => catTot[b.id] - catTot[a.id]);
+
+            document.getElementById('catBreakdown').innerHTML = `<div class="cat-bd-title">📊 श्रेणी विवरण</div>` +
+                (active.length ? active.map(c => `
+      <div class="cb-row">
+        <div class="cb-icon">${c.icon}</div>
+        <div class="cb-body">
+          <div class="cb-info"><span class="cb-name">${c.name}</span><span class="cb-amt">रू ${catTot[c.id].toLocaleString()}</span></div>
+          <div class="cb-bar"><div class="cb-fill" style="width:${(catTot[c.id] / maxV * 100).toFixed(1)}%;background:${c.color}"></div></div>
+        </div>
+      </div>`).join('')
+                    : '<p style="color:var(--text3);font-size:13px;margin-top:4px">कुनै खर्च छैन</p>');
+
+            // Day groups
+            const byDay = {};
+            items.forEach(e => { (byDay[e.key] = byDay[e.key] || []).push(e); });
+            const sorted = Object.keys(byDay).sort((a, b) => b.localeCompare(a));
+
+            document.getElementById('monthlyList').innerHTML = sorted.length
+                ? sorted.map(k => {
+                    const di = byDay[k]; const dt = di.reduce((s, e) => s + e.amount, 0); const e0 = di[0];
+                    return `<div class="day-grp">
+          <div class="day-hdr">
+            <div class="day-date">${NP_MONTHS[e0.npMonth - 1]} ${toNp(e0.npDay)}, ${toNp(e0.npYear)}</div>
+            <div class="day-total">रू ${dt.toLocaleString()}</div>
+          </div>
+          ${di.map(expHtml).join('')}
+        </div>`;
+                }).join('')
+                : `<div class="empty"><div class="ei">📭</div><p>यस महिना कुनै खर्च छैन</p></div>`;
+        }
+
+        // ── TABS ─────────────────────────────────────────────────────
+        function switchTab(tab) {
+            ['add', 'today', 'monthly'].forEach(t => {
+                document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+                document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+            });
+            document.querySelectorAll('.tab').forEach((el, i) => {
+                el.classList.toggle('active', ['add', 'today', 'monthly'][i] === tab);
+            });
+            if (tab === 'today') renderTodayList();
+            if (tab === 'monthly') renderMonthly();
+        }
+
+        // ── TOAST ────────────────────────────────────────────────────
+        function toast(msg, bg, color) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.background = bg || '#34d399'; t.style.color = color || '#0f0e11';
+            t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200);
+        }
+    </script>
+</body>
+
+</html>
