@@ -1001,11 +1001,9 @@
             el.NepaliDatePicker({
                 ndpYear: true,
                 ndpMonth: true,
-                onChange: function (val) {
-                    if (!val) return;
-                    // val is "YYYY/MM/DD"
-                    const p = val.split('/');
-                    selNp = { year: +p[0], month: +p[1], day: +p[2] };
+                onSelect: function (date) {
+                    if (!date) return;
+                    selNp = { year: date.year, month: date.month, day: date.day };
                 }
             });
 
