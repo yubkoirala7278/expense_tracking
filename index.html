@@ -1106,6 +1106,7 @@
         }
 
         function delExp(id) {
+            if (!confirm('के तपाइँ यो खर्च हटाउन निश्चित हुनुहुन्छ?')) return;
             save(load().filter(e => e.id !== id));
             updateSummary(); renderTodayList(); renderMonthly();
             toast('🗑 हटाइयो', '#6b6480', '#fff');
